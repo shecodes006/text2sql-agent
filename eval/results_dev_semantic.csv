@@ -1,0 +1,31 @@
+q,question,status,latency,generated_sql,error
+1,How many orders are in the database?,correct,1.66,SELECT COUNT(*) AS order_count FROM orders,
+2,What is the total revenue (sum of payments)?,correct,0.65,SELECT SUM(payment_value) AS total_revenue FROM order_payments,
+3,How many orders were delivered vs canceled?,correct,0.77,"SELECT order_status, COUNT(*) AS order_count FROM orders WHERE order_status IN ('delivered', 'canceled') GROUP BY order_status",
+4,Which 5 states have the most customers?,correct,0.68,"SELECT customer_state AS state, COUNT(DISTINCT customer_unique_id) AS customer_count
+FROM customers
+GROUP BY customer_state
+ORDER BY customer_count DESC
+LIMIT 5",
+5,Top 5 product categories by revenue (English names).,correct,1.48,"SELECT ct.product_category_name_english, SUM(oi.price) AS revenue
+FROM order_items AS oi
+JOIN products AS p ON oi.product_id = p.product_id
+JOIN category_translation AS ct ON p.product_category_name = ct.product_category_name
+GROUP BY ct.product_category_name_english
+ORDER BY revenue DESC
+LIMIT 5",
+6,What is the average review score?,correct,2.26,SELECT AVG(review_score) AS average_review_score FROM order_reviews,
+7,What is the average order value?,correct,0.68,"SELECT AVG(order_total) AS average_order_value FROM (SELECT order_id, SUM(payment_value) AS order_total FROM order_payments GROUP BY order_id) sub",
+8,How many orders per month in 2017?,wrong,1.26,"SELECT DATE_TRUNC('month', order_purchase_timestamp) AS month, COUNT(*) AS orders
+FROM orders
+WHERE EXTRACT(year FROM order_purchase_timestamp) = 2017
+GROUP BY month
+ORDER BY month",
+9,Which 10 sellers have the highest revenue?,correct,0.86,"SELECT
+    oi.seller_id,
+    SUM(oi.price) AS revenue
+FROM order_items AS oi
+GROUP BY oi.seller_id
+ORDER BY revenue DESC
+LIMIT 10",
+10,What percentage of orders were delivered late?,correct,0.97,SELECT 100.0 * SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END) / COUNT(*) AS late_delivery_percentage FROM orders WHERE order_status = 'delivered',
