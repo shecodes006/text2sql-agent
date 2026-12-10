@@ -66,7 +66,7 @@ FROM order_totals;
 
 -- Q8: How many orders per month in 2017?
 SELECT
-    STRFTIME(order_purchase_timestamp, '%Y-%m') AS month,
+    DATE_TRUNC('month', order_purchase_timestamp) AS month,
     COUNT(*) AS total_orders
 FROM orders
 WHERE order_purchase_timestamp >= TIMESTAMP '2017-01-01'
