@@ -1,0 +1,11 @@
+q,question,status,latency,generated_sql,error
+1,How many orders are in the database?,correct,0.7,SELECT COUNT(*) AS order_count FROM orders LIMIT 1000,
+2,What is the total revenue (sum of payments)?,correct,0.4,SELECT SUM(payment_value) AS total_revenue FROM order_payments LIMIT 1000,
+3,How many orders were delivered vs canceled?,correct,0.87,"SELECT order_status, COUNT(*) AS order_count FROM orders WHERE order_status IN ('delivered', 'canceled') GROUP BY order_status LIMIT 1000",
+4,Which 5 states have the most customers?,correct,0.88,"SELECT customer_state AS state, COUNT(DISTINCT customer_unique_id) AS customer_count FROM customers GROUP BY customer_state ORDER BY customer_count DESC LIMIT 5",
+5,Top 5 product categories by revenue (English names).,correct,3.74,"SELECT ct.product_category_name_english AS category, SUM(oi.price) AS revenue FROM order_items AS oi JOIN products AS p ON oi.product_id = p.product_id JOIN category_translation AS ct ON p.product_category_name = ct.product_category_name GROUP BY ct.product_category_name_english ORDER BY revenue DESC LIMIT 5",
+6,What is the average review score?,correct,0.52,SELECT AVG(review_score) AS average_review_score FROM order_reviews LIMIT 1000,
+7,What is the average order value?,correct,0.68,"SELECT AVG(order_total) AS average_order_value FROM (SELECT order_id, SUM(payment_value) AS order_total FROM order_payments GROUP BY order_id) AS sub LIMIT 1000",
+8,How many orders per month in 2017?,correct,0.95,"SELECT DATE_TRUNC('MONTH', order_purchase_timestamp) AS month, COUNT(DISTINCT order_id) AS orders_per_month FROM orders WHERE order_purchase_timestamp >= '2017-01-01' AND order_purchase_timestamp < '2018-01-01' GROUP BY month ORDER BY month LIMIT 1000",
+9,Which 10 sellers have the highest revenue?,correct,0.96,"SELECT seller_id, SUM(price) AS revenue FROM order_items GROUP BY seller_id ORDER BY revenue DESC LIMIT 10",
+10,What percentage of orders were delivered late?,correct,1.48,SELECT 100.0 * SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END) / COUNT(*) AS late_delivery_percentage FROM orders WHERE order_status = 'delivered' LIMIT 1000,

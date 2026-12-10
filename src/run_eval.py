@@ -1,6 +1,7 @@
 import sys, time, math, numbers, pathlib, duckdb, pandas as pd
 from llm_client import LLMClient
 from pipeline import get_schema, generate_sql, DB
+from validator import validate_sql
 
 def norm_val(v):
     if v is None or (isinstance(v, float) and math.isnan(v)):
@@ -36,7 +37,7 @@ def main(gold_file, tag, use_semantic):
         start = time.time()
         gen_sql, status, err = "", "wrong", ""
         try:
-            gen_sql = generate_sql(question, schema, llm, use_semantic)
+            gen_sql = validate_sql(generate_sql(question, schema, llm, use_semantic))
             got = normalize(con.execute(gen_sql).df())
             want = normalize(con.execute(gold_sql).df())
             status = "correct" if got == want else "wrong"
