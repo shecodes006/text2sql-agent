@@ -2,7 +2,7 @@ import sys, pandas as pd
 from run_eval import load_gold
 
 gold_file, results_file = sys.argv[1], sys.argv[2]
-gold = {i: (q, s) for i, (q, s) in enumerate(load_gold(gold_file), 1)}
+gold = {i: (q, s) for i, (q, s, _diff) in enumerate(load_gold(gold_file), 1)}
 df = pd.read_csv(results_file)
 
 for _, r in df[df.status != "correct"].iterrows():

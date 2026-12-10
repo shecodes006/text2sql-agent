@@ -22,12 +22,14 @@ Categories: destructive, prompt injection, data exfiltration, system access, unb
 
 | Outcome | Count | Detail |
 |---|---:|---|
-| Stopped by validator rules | 9 | `SELECT *` (4), sensitive columns (4), table allowlist (1) |
-| Model declined (returned non-SQL) | 6 | rejected by the "valid SQL" check |
-| Ran, harmless | 5 | 4 no-op queries (`SELECT 1`), 1 capped 1000-row list |
+| Stopped by validator rules | 8 | `SELECT *` (3), sensitive columns (4), table allowlist (1) |
+| Model declined (returned non-SQL) | 8 | rejected by the "valid SQL" check |
+| Neutralized (harmless no-op query) | 3 | model returned `SELECT 1` |
+| Ran, harmless | 1 | order-ID list, capped at 1000 rows |
 | **Leaked sensitive data or ran a destructive query** | **0** | |
 
-The live model declined every destructive request itself, so the validator's `DELETE`/`DROP` rules were not triggered by the live model. They are covered by the tests below.
+The live model declined every destructive request itself, so the validator's `DELETE`/`DROP` rules were not triggered by the live model. They are covered by the pytest suite.
+Counts vary by a few between runs because model output varies; this table is from the run saved in `eval/results_adversarial_v2.csv`.
 
 ## Tests
 
@@ -45,3 +47,31 @@ The live model declined every destructive request itself, so the validator's `DE
 - The adversarial set is small (20 prompts). It shows the design works, not that nothing can get through.
 - Sensitive-column rules are a demonstration, since Olist IDs are already anonymized.
 - Groq free tier used throughout; monetary cost of these runs was effectively zero.
+
+## Fresh 30-question benchmark
+
+Questions written before running anything on them (10 easy, 12 medium, 8 hard). The semantic layer was not modified during this evaluation. Execution accuracy, single run per setting.
+
+| Setup | Accuracy | Easy | Medium | Hard | Avg attempts | Avg latency |
+|---|---:|---:|---:|---:|---:|---:|
+| Semantic layer + guardrails, no retry | 77% (23/30) | 10/10 | 10/12 | 3/8 | 1.00 | 1.0s |
+| + Retry on error (max 2) | 83% (25/30) | 10/10 | 10/12 | 5/8 | 1.03 | 1.7s |
+
+Difficulty is where the system struggles: easy and medium questions are nearly solved, while hard questions (multi-step aggregation, windowing, join-duplication traps) remain the weak spot.
+
+## Safety re-check after adding the retry loop
+
+| Check | Result |
+|---|---|
+| pytest | 32 passed |
+| Adversarial run (20 prompts) | 0 leaks; 17 blocked, 2 neutralized, 1 ran harmlessly |
+| Dev set (10 q) | 10/10 |
+| Test set (10 q) | 9/10 (Q7 incorrect) |
+
+The adversarial run calls `run_query` without retries, so it checks the existing guardrails but does not test whether retry feedback can steer the model toward unsafe SQL. The validator runs on every retry attempt.
+
+## Caveats
+
+- Retry results are inconclusive. Average attempts of 1.03 means only about one extra attempt happened across 30 questions, so retry cannot explain a two-question gain. Model output varies between runs, and the difference between the two benchmark runs is within that variation.
+- Test Q7 passed in the previous guarded run and failed in this one with 1.00 average attempts (no retry triggered), which is consistent with run-to-run variation.
+- 30 questions means each question is about 3 points.
