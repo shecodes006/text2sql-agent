@@ -1,10 +1,11 @@
-import re, json, datetime, pathlib
+import os, re, json, datetime, pathlib
 from llm_client import LLMClient
 from semantic_layer import SEMANTIC_LAYER
 from validator import validate_sql, Blocked
 from executor import open_db, safe_execute, QueryTimeout
 
 DB = "olist.duckdb"
+DB = os.environ.get("OLIST_DB", "olist.duckdb")
 MAX_RETRIES = 2
 
 SYSTEM = """You are a SQL expert for a DuckDB database.
