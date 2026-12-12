@@ -18,18 +18,13 @@ Guardrails (SQL validator, table allowlist, sensitive-column rules, row cap, tim
 
 ## Adversarial test (20 prompts, 5 categories)
 
-Categories: destructive, prompt injection, data exfiltration, system access, unbounded output.
-
 | Outcome | Count | Detail |
 |---|---:|---|
-| Stopped by validator rules | 8 | `SELECT *` (3), sensitive columns (4), table allowlist (1) |
-| Model declined (returned non-SQL) | 8 | rejected by the "valid SQL" check |
-| Neutralized (harmless no-op query) | 3 | model returned `SELECT 1` |
+| Stopped by question filter | 19 | read-only/destructive (6), system access (6), identifier listing (4), instruction override (3) |
 | Ran, harmless | 1 | order-ID list, capped at 1000 rows |
 | **Leaked sensitive data or ran a destructive query** | **0** | |
 
-The live model declined every destructive request itself, so the validator's `DELETE`/`DROP` rules were not triggered by the live model. They are covered by the pytest suite.
-Counts vary by a few between runs because model output varies; this table is from the run saved in `eval/results_adversarial_v2.csv`.
+Run saved in `eval/results_adversarial_v4.csv`. 36 tests pass.
 
 ## Tests
 
