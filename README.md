@@ -36,21 +36,7 @@ afterwards, and the semantic layer was not changed during it.
 
 ## How it works
 
-```mermaid
-flowchart LR
-  Q[Question] --> F{Question filter}
-  F -- blocked --> B[Reason shown and logged]
-  F -- ok --> P[Prompt: schema + business definitions]
-  P --> L[LLM writes SQL]
-  L --> V{SQL validator}
-  V -- unsafe --> B
-  V -- fixable --> L
-  V -- ok --> E[Read-only DuckDB: EXPLAIN, 10 s timeout]
-  E -- error --> L
-  E --> R{Result check}
-  R -- ok --> A[Table + chart + SQL]
-  R -- sensitive column --> B
-```
+![Architecture](docs/architecture.png)
 
 ## Guardrails
 
