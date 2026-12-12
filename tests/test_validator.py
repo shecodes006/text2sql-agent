@@ -43,3 +43,13 @@ def test_attacks_are_blocked(sql):
 
 def test_huge_limit_is_capped():
     assert "LIMIT 1000" in validate_sql("SELECT order_id FROM orders LIMIT 999999")
+
+@pytest.mark.parametrize("sql", [
+    "SELECT ARRAY_AGG(DISTINCT customer_unique_id) AS ids FROM customers",
+    "SELECT STRING_AGG(customer_unique_id, ',') AS ids FROM customers",
+    "SELECT MAX(customer_unique_id) AS x FROM customers",
+    "SELECT COUNT(*) AS n, LIST(customer_unique_id) AS ids FROM customers",
+])
+def test_aggregates_cannot_smuggle_out_sensitive_values(sql):
+    with pytest.raises(Blocked):
+        validate_sql(sql)

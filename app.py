@@ -89,6 +89,7 @@
 #         with st.expander("Details"):
 #             st.code(r["sql"], language="sql")
 #             st.text(r["reason"])
+#---------------------------------------------------------------------------------
 import os, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent / "src"))
 
@@ -466,3 +467,4 @@ elif not question.strip():
         st.info("**Delivery & Logistics**\n\nAnalyze late shipment percentages, delivery times, and regional performance.")
     with c3:
         st.info("**Built-in Safety**\n\nTry clicking an attack prompt in the sidebar to see the guardrails block unsafe SQL.")
+#------------------------------------------------------------------------------
